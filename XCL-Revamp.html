@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>HDFC Bank – Xpress Car Loan</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap');
+:root{
+  --red:#E31837;--red-d:#B8102B;--navy:#003366;--navy-l:#004B9A;
+  --blue-soft:#EBF2FF;--gray:#F5F6FA;--gray-mid:#E0E4EE;--gray-t:#6B7280;
+  --text:#1A1D23;--text-l:#4B5563;--green:#00875A;--green-bg:#E6F7F1;
+  --error:#DC2626;--white:#FFFFFF;--r:14px;--rs:10px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;-webkit-text-size-adjust:100%;}
+body{font-family:'DM Sans',sans-serif;background:#E8EBF3;color:var(--text);min-height:100vh;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.app{width:100%;max-width:480px;background:#fff;min-height:100vh;display:flex;flex-direction:column;}
+
+/* TOPBAR */
+.topbar{background:var(--navy);padding:14px 20px 12px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo-box{background:var(--red);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:5px;}
+.logo-txt{color:#fff;font-size:13px;font-weight:600;margin-left:10px;}
+.sec{color:rgba(255,255,255,.6);font-size:10px;}
+
+/* STEPPER */
+.stepper{background:var(--navy);padding:0 20px 16px;}
+.st-track{display:flex;}
+.st-item{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;}
+.st-item:not(:last-child)::after{content:'';position:absolute;top:9px;left:50%;width:100%;height:2px;background:rgba(255,255,255,.2);z-index:0;}
+.st-item.done:not(:last-child)::after{background:var(--red);}
+.st-dot{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;z-index:1;position:relative;font-size:9px;color:#fff;font-weight:700;}
+.st-item.done .st-dot{background:var(--red);border-color:var(--red);}
+.st-item.active .st-dot{background:#fff;border-color:#fff;color:var(--navy);}
+.st-lbl{font-size:9px;color:rgba(255,255,255,.5);margin-top:4px;text-align:center;}
+.st-item.active .st-lbl{color:#fff;font-weight:600;}
+.st-item.done .st-lbl{color:rgba(255,255,255,.75);}
+
+/* MAIN */
+.main{flex:1;padding:18px 16px 40px;}
+
+/* BLOCK */
+.block{border:1.5px solid var(--gray-mid);border-radius:var(--r);margin-bottom:12px;overflow:hidden;background:#fff;}
+.block.active{border-color:var(--navy);box-shadow:0 4px 16px rgba(0,51,102,.1);}
+.block.done{border-color:var(--navy);background:#fff;}
+.block.locked{opacity:.42;pointer-events:none;}
+.blk-hdr{padding:15px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;min-height:56px;}
+.blk-l{display:flex;align-items:center;gap:12px;}
+.blk-num{width:28px;height:28px;border-radius:50%;background:var(--gray);color:var(--gray-t);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.block.active .blk-num{background:var(--navy);color:#fff;}
+.block.done .blk-num{background:var(--navy);color:#fff;}
+.blk-title{font-size:14px;font-weight:600;}
+.block.done .blk-title{color:var(--navy);}
+.blk-sum{font-size:11px;color:var(--navy-l);font-weight:600;margin-top:4px;display:none;background:var(--blue-soft);padding:4px 8px;border-radius:4px;}
+.chev{width:18px;height:18px;color:var(--gray-t);transition:transform .25s;flex-shrink:0;}
+.block.active .chev{transform:rotate(180deg);}
+.blk-body{display:none;padding:0 16px 20px;animation:sd .22s ease;}
+.block.active .blk-body{display:block;}
+@keyframes sd{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+
+/* FORMS */
+.fg{margin-bottom:15px;}
+label.lbl{display:block;font-size:12px;font-weight:500;color:var(--text-l);margin-bottom:6px;}
+.req{color:var(--red);}
+input[type=text],input[type=tel],input[type=email],input[type=date],select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);background:#fff;outline:none;-webkit-appearance:none;appearance:none;transition:all .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(0,51,102,.07);}
+input.err{border-color:var(--error);background:#FFF5F5;}
+input.ok{border-color:var(--green);}
+.hint{font-size:11px;color:var(--gray-t);margin-top:4px;}
+.hint.err-text{color:var(--error);font-weight:500;}
+.iw{position:relative;}
+.iw input{padding-right:46px;}
+.iico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;}
+
+/* LOCKED / READ-ONLY FIELDS */
+.locked-field{background:#F5F6FA!important;color:var(--gray-t)!important;pointer-events:none!important;border-color:var(--gray-mid)!important;}
+
+/* OTP */
+.otp-row{display:flex;gap:8px;justify-content:center;margin:10px 0;}
+.otp-box{width:46px;height:52px;text-align:center;font-size:20px;font-weight:700;border:1.5px solid var(--gray-mid);border-radius:var(--rs);padding:0;font-family:'DM Sans',sans-serif;-webkit-appearance:none;outline:none;}
+.otp-box:focus{border-color:var(--navy);}
+.otp-res{text-align:center;font-size:12px;color:var(--gray-t);margin-top:8px;}
+.otp-res span{color:var(--navy-l);font-weight:600;cursor:pointer;}
+
+/* CHIPS */
+.chips{display:flex;gap:8px;flex-wrap:wrap;}
+.chip{flex:1;min-width:70px;padding:11px 10px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);text-align:center;font-size:13px;font-weight:500;color:var(--text-l);cursor:pointer;user-select:none;transition:all .18s;touch-action:manipulation;}
+.chip.sel{border-color:var(--navy);background:var(--blue-soft);color:var(--navy);font-weight:600;}
+
+/* TOGGLE */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--gray);}
+.tog-row:last-child{border-bottom:none;}
+.tog-lbl{font-size:13px;color:var(--text);}
+.tog-sub{font-size:11px;color:var(--gray-t);margin-top:2px;}
+.tog{width:44px;height:26px;background:var(--gray-mid);border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;touch-action:manipulation;}
+.tog.on{background:var(--navy);}
+.tog::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.tog.on::after{left:21px;}
+
+/* CONSENT */
+.consent{background:var(--gray);border-radius:var(--rs);padding:12px 14px;margin-top:14px;}
+.ci{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.ci:last-child{margin-bottom:0;}
+.ci input[type=checkbox]{width:18px;height:18px;min-width:18px;border-radius:4px;padding:0;margin-top:1px;flex-shrink:0;accent-color:var(--navy);cursor:pointer;}
+.ctxt{font-size:11px;color:var(--gray-t);line-height:1.55;}
+.ctxt a{color:var(--navy-l);text-decoration:underline;font-weight:500;}
+
+/* BUTTONS */
+.btn{width:100%;padding:15px;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation;position:relative;z-index:1;}
+.btn-p{background:var(--red);color:#fff;}
+.btn-p:active{background:var(--red-d);}
+.btn-s{background:transparent;color:var(--navy);border:1.5px solid var(--navy);}
+.btn-s:active{background:var(--blue-soft);}
+.btn-g{background:transparent;color:var(--red);font-size:13px;padding:10px;}
+.btn-sm{width:auto;padding:10px 16px;font-size:13px;}
+.btn:disabled{opacity:.4;pointer-events:none;}
+
+/* OFFER CARD */
+.offer-card{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-l) 100%);border-radius:var(--r);padding:22px 18px 18px;color:#fff;margin-top:14px;margin-bottom:14px;overflow:hidden;position:relative;}
+.offer-card::before{content:'';position:absolute;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.05);top:-40px;right:-30px;}
+.og{font-size:12px;opacity:.7;margin-bottom:3px;}
+.on_{font-size:17px;font-weight:700;margin-bottom:14px;}
+.ol{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:.8px;margin-bottom:3px;}
+.oa{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-bottom:3px;}
+.oa span{font-size:18px;font-weight:500;}
+.os{font-size:11px;opacity:.6;margin-bottom:14px;}
+.ocar{font-size:56px;text-align:center;margin:4px 0 14px;}
+.ometa{display:flex;gap:14px;background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;}
+.om{flex:1;text-align:center;}
+.omv{font-size:13px;font-weight:600;}
+.omk{font-size:9px;opacity:.6;margin-top:2px;}
+
+/* REGULATORY WARNING */
+.pepbox{background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:var(--rs);padding:14px;margin-top:15px;}
+.pept{font-size:12px;font-weight:600;color:#92400E;margin-bottom:9px;}
+.pepq{font-size:12px;color:var(--text);margin-bottom:7px;}
+
+/* BRAND GRID */
+.bg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.bc{padding:10px 8px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);text-align:center;font-size:12px;font-weight:500;cursor:pointer;touch-action:manipulation;}
+.bc:active,.bc.sel{border-color:var(--navy);background:var(--blue-soft);color:var(--navy);font-weight:600;}
+.slbl{font-size:10px;font-weight:600;color:var(--gray-t);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 7px;}
+
+/* SECTION HEADER */
+.profile-section-hdr {font-size:13px;font-weight:600;color:var(--navy);padding:8px 0;margin:15px 0 10px;border-bottom:1px solid var(--gray-mid);}
+
+/* INSURANCE / PROTECTION CARDS */
+.ic{border:1.5px solid var(--gray-mid);border-radius:var(--rs);padding:13px;margin-top:8px;cursor:pointer;touch-action:manipulation;transition: all 0.2s;}
+.ic.sel{border-color:var(--green);background:var(--green-bg);}
+.ih{display:flex;justify-content:space-between;align-items:flex-start;}
+.it{font-size:13px;font-weight:600;}
+.ib{background:var(--red);color:#fff;font-size:9px;font-weight:600;padding:2px 8px;border-radius:20px;}
+.ibf{font-size:11px;color:var(--green);font-weight:500;margin-top:3px;}
+.ip_{font-size:11px;color:var(--gray-t);margin-top:2px;}
+
+/* CAR SUMMARY PILL */
+.cs{display:none;background:var(--blue-soft);border:1.5px solid var(--navy);border-radius:var(--rs);padding:12px 14px;margin-bottom:12px;}
+.cs.show{display:block;}
+.csn{font-size:14px;font-weight:600;color:var(--navy);}
+.css_{font-size:12px;color:var(--gray-t);margin-top:2px;}
+.csc{float:right;font-size:12px;color:var(--red);font-weight:500;cursor:pointer;}
+
+/* LOADERS */
+.ldr{display:none;text-align:center;padding:18px 20px;}
+.ldr.show{display:block;}
+.spin{width:36px;height:36px;border:3px solid var(--gray-mid);border-top-color:var(--red);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 12px;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.lt{font-size:13px;color:var(--gray-t);font-weight:500;}
+
+/* SEARCH DROP */
+.sw{position:relative;margin-bottom:12px;}
+.sw input{padding-left:40px;}
+.si{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;}
+.drop{border:1.5px solid var(--gray-mid);border-radius:var(--rs);background:#fff;max-height:160px;overflow-y:auto;margin-top:4px;display:none;}
+.di{padding:12px 14px;border-bottom:1px solid var(--gray);font-size:13px;cursor:pointer;touch-action:manipulation;}
+.di:active{background:var(--blue-soft);}
+
+/* SUMMARY DETAILS TABLES */
+.ct{border:1.5px solid var(--gray-mid);border-radius:var(--rs);overflow:hidden;margin-top:14px;}
+.cr{display:flex;justify-content:space-between;padding:10px 13px;font-size:13px;border-bottom:1px solid var(--gray);}
+.cr:last-child{border-bottom:none;}
+.cr:nth-child(even){background:var(--gray);}
+.ck{color:var(--gray-t);}
+.cv{font-weight:600;text-align:right;}
+
+/* KYC SELECTIONS */
+.ko{border:1.5px solid var(--gray-mid);border-radius:var(--rs);padding:14px;margin-bottom:9px;cursor:pointer;display:flex;align-items:center;gap:13px;touch-action:manipulation;}
+.ko:active{background:var(--blue-soft);}
+.ko.rec{border-color:var(--navy);background:var(--blue-soft);}
+.ki{width:42px;height:42px;border-radius:50%;background:var(--gray);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.kt{font-size:14px;font-weight:600;}
+.ks{font-size:11px;color:var(--gray-t);margin-top:2px;}
+.kb{margin-left:auto;background:var(--navy);color:#fff;font-size:9px;font-weight:600;padding:3px 8px;border-radius:20px;flex-shrink:0;}
+
+/* BANK MOCK PANELS */
+.bo{display:flex;align-items:center;gap:11px;padding:13px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);margin-bottom:8px;cursor:pointer;touch-action:manipulation;}
+.bo:active,.bo.sel{border-color:var(--navy);background:var(--blue-soft);}
+.bic{width:36px;height:36px;border-radius:8px;background:var(--gray);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--navy);flex-shrink:0;}
+.bn{font-size:13px;font-weight:600;}
+.bt{font-size:11px;color:var(--gray-t);}
+.bb{margin-left:auto;font-size:10px;color:var(--green);font-weight:600;background:var(--green-bg);padding:3px 8px;border-radius:20px;flex-shrink:0;}
+
+/* EMIS & TENURE */
+.ec{background:var(--blue-soft);border-radius:var(--rs);padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+.el{font-size:11px;color:var(--gray-t);}
+.ea{font-size:22px;font-weight:700;color:var(--navy);}
+.esb{font-size:10px;color:var(--gray-t);}
+.tenrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px;}
+.tc_{padding:8px 13px;border:1.5px solid var(--gray-mid);border-radius:20px;font-size:12px;font-weight:500;color:var(--text-l);cursor:pointer;touch-action:manipulation;}
+.tc_.sel{border-color:var(--navy);background:var(--navy);color:#fff;}
+.pill{background:var(--blue-soft);border-left:3px solid var(--navy);border-radius:0 6px 6px 0;padding:10px 12px;font-size:12px;color:var(--navy);margin:8px 0;line-height:1.5;}
+.aw{position:relative;}
+.ap{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:600;color:var(--text-l);}
+.aw input{padding-left:28px;}
+.hide{display:none!important;}
+.expand{display:none;margin-top:12px;}
+.expand.show{display:block;}
+.div{height:1px;background:var(--gray-mid);margin:14px 0;}
+.divt{text-align:center;font-size:11px;color:var(--gray-t);margin:8px 0;position:relative;}
+.divt::before,.divt::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--gray-mid);}
+.divt::before{left:0;}.divt::after{right:0;}
+.aabox{background:var(--blue-soft);border-radius:var(--rs);padding:12px 14px;margin-bottom:15px;}
+.aat{font-size:13px;font-weight:600;color:var(--navy);}
+.aas{font-size:11px;color:var(--gray-t);margin:2px 0 10px;}
+
+/* SUCCESS SCREEN */
+.sscr{text-align:center;padding:20px 10px;}
+.sic{font-size:48px;margin-bottom:12px;}
+.stit{font-size:20px;font-weight:700;color:var(--navy);}
+.samt{font-size:32px;font-weight:700;color:var(--red);margin:8px 0;}
+.ssub{font-size:13px;color:var(--gray-t);margin-bottom:15px;}
+.dlinks{margin-top:20px;display:flex;flex-direction:column;gap:8px;}
+.dl{display:flex;align-items:center;padding:12px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);text-decoration:none;color:var(--text);font-size:13px;font-weight:500;}
+.dl:active{background:var(--gray);}
+.dic{font-size:16px;margin-right:10px;}
+
+/* NPS SCOREBOARD */
+.nps{display:flex;gap:4px;justify-content:space-between;margin-top:8px;}
+.nb{flex:1;padding:8px 0;border:1px solid var(--gray-mid);background:#fff;border-radius:4px;font-size:11px;font-weight:500;cursor:pointer;}
+.nb.sel{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* BOTTOM MODALS */
+.ov{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:flex-end;justify-content:center;}
+.ov.show{display:flex;}
+.sht{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px;animation:slideUp .24s ease-out;}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.shdl{width:40px;height:4px;background:var(--gray-mid);border-radius:2px;margin:0 auto 15px;}
+.shtit{font-size:16px;font-weight:700;margin-bottom:15px;color:var(--navy);}
+.shl{list-style:none;max-height:200px;overflow-y:auto;}
+.shi{padding:14px;border-bottom:1px solid var(--gray);font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.shi:active{background:var(--blue-soft);}
+
+.ft{padding:14px 16px;text-align:center;font-size:10px;color:var(--gray-t);background:var(--gray);border-top:1px solid var(--gray-mid);line-height:1.6;}
+@media(min-width:481px){body{padding:20px 0 60px;align-items:flex-start;}.app{margin:0 auto;border-radius:20px;overflow:hidden;min-height:auto;box-shadow:0 8px 40px rgba(0,0,0,.15);}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="topbar">
+  <div style="display:flex;align-items:center;">
+    <div class="logo-box">HDFC</div>
+    <span class="logo-txt">Xpress Car Loan</span>
+  </div>
+  <div class="sec">🔒 Secure</div>
+</div>
+
+<div class="stepper">
+  <div class="st-track">
+    <div class="st-item active" id="s1"><div class="st-dot">1</div><div class="st-lbl">Verify</div></div>
+    <div class="st-item locked" id="s2"><div class="st-dot">2</div><div class="st-lbl">Profile</div></div>
+    <div class="st-item locked" id="s3"><div class="st-dot">3</div><div class="st-lbl">Car &amp; Price</div></div>
+    <div class="st-item locked" id="s4"><div class="st-dot">4</div><div class="st-lbl">Loan Setup</div></div>
+    <div class="st-item locked" id="s5"><div class="st-dot">5</div><div class="st-lbl">Eligibility</div></div>
+    <div class="st-item locked" id="s6"><div class="st-dot">6</div><div class="st-lbl">Disburse</div></div>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="block active" id="b1">
+    <div class="blk-hdr" onclick="blkTap('b1')">
+      <div class="blk-l"><div class="blk-num">1</div><div><div class="blk-title">Mobile Verification</div><div class="blk-sum" id="b1s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      <div id="mob-sc">
+        <div class="fg">
+          <label class="lbl">Mobile Number <span class="req">*</span></label>
+          <div class="iw">
+            <input type="tel" id="mob" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel" oninput="numOnly(this);mobChk()"/>
+            <span class="iico" id="mob-ic"></span>
+          </div>
+          <div class="hint">Registered with Aadhaar / PAN</div>
+        </div>
+        <div class="consent">
+          <div class="ci"><input type="checkbox" id="c1" checked/><label class="ctxt" for="c1">I consent to my personal data being processed for this loan. <a href="#">T&amp;C</a></label></div>
+        </div>
+        <div class="mt16"><button class="btn btn-p" onclick="sendOTP()">Get OTP</button></div>
+      </div>
+      
+      <div id="otp-sc" class="hide">
+        <div class="pill">OTP sent to <strong id="otp-mob"></strong></div>
+        <div class="fg mt12">
+          <label class="lbl">Enter OTP <span class="req">*</span></label>
+          <div class="otp-row">
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o1" oninput="om(this,'o2')" onkeydown="ob(event,'')"/>
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o2" oninput="om(this,'o3')" onkeydown="ob(event,'o1')"/>
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o3" oninput="om(this,'o4')" onkeydown="ob(event,'o2')"/>
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o4" oninput="om(this,'o5')" onkeydown="ob(event,'o3')"/>
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o5" oninput="om(this,'o6')" onkeydown="ob(event,'o4')"/>
+            <input class="otp-box" type="tel" inputmode="numeric" maxlength="1" id="o6" oninput="od()" onkeydown="ob(event,'o5')"/>
+          </div>
+          <div class="otp-res">Resend in <span id="otmr">30s</span></div>
+        </div>
+        <div class="ldr" id="otp-verifying-loader"><div class="spin"></div><div class="lt">Verifying Secure Code...</div></div>
+        <div class="mt16"><button id="otp-ver-btn" class="btn btn-p" onclick="verOTP()">Verify &amp; Continue</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="block locked" id="b2">
+    <div class="blk-hdr" onclick="expandBlock('b2')">
+      <div class="blk-l"><div class="blk-num">2</div><div><div class="blk-title">Personal Profile &amp; PAN</div><div class="blk-sum" id="b2s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      <div id="b2-input-fields">
+        <div class="fg"><label class="lbl">PAN <span class="req">*</span></label><div class="iw"><input type="text" id="pan" inputmode="text" maxlength="10" placeholder="ABCDE1234F" oninput="panFmt(this)"/><span class="iico" id="pan-ic"></span></div></div>
+        <div class="fg"><label class="lbl">Full Name (as per PAN) <span class="req">*</span></label><input type="text" id="pname" placeholder="Enter full name"/></div>
+        
+        <div class="fg">
+          <label class="lbl">Date of Birth <span class="req">*</span></label>
+          <input type="date" id="dob" />
+          <div class="hint">⚠️ Applicants must be 18 years of age or older to apply.</div>
+          <div class="hint" id="nsdl-st"></div>
+        </div>
+
+        <div class="fg"><label class="lbl">Occupation <span class="req">*</span></label>
+          <div class="chips">
+            <div class="chip" onclick="chpSel(this,'occ')">Salaried</div>
+            <div class="chip" onclick="chpSel(this,'occ')">Self Employed</div>
+            <div class="chip" onclick="chpSel(this,'occ')">Not Employed</div>
+          </div>
+        </div>
+
+        <div class="fg"><label class="lbl">Company / Employer <span class="req">*</span></label>
+          <div class="sw"><span class="si">🔍</span><input type="text" id="co" placeholder="Type to search…" oninput="srchCo(this.value)"/></div>
+          <div class="drop" id="co-d"></div>
+        </div>
+
+        <div class="fg"><label class="lbl">Industry <span class="req">*</span></label>
+          <select id="ind"><option value="">Select Industry</option><option>Banking &amp; Finance</option><option>IT / Technology</option><option>Healthcare</option><option>Manufacturing</option><option>Education</option><option>Other</option></select>
+        </div>
+
+        <div class="pepbox">
+          <div class="pept">⚠ Regulatory Declaration — Mandatory</div>
+          <div class="pepq">Are you a Politically Exposed Person (PEP)? <span class="req">*</span></div>
+          <div class="chips" style="margin-bottom:12px;"><div class="chip" onclick="chpSel(this,'pep')">No</div><div class="chip" onclick="chpSel(this,'pep')">Yes</div></div>
+          <div class="pepq">Are you a Director / Partner of any company? <span class="req">*</span></div>
+          <div class="chips" style="margin-bottom:12px;"><div class="chip" onclick="chpSel(this,'dir')">No</div><div class="chip" onclick="chpSel(this,'dir')">Yes</div></div>
+          <div class="pepq">Are you a Director / official of HDFC Bank? <span class="req">*</span></div>
+          <div class="chips"><div class="chip" onclick="chpSel(this,'hof')">No</div><div class="chip" onclick="chpSel(this,'hof')">Yes</div></div>
+        </div>
+
+        <div class="ldr" id="bre1-l"><div class="spin"></div><div class="lt">Checking initial eligibility…</div></div>
+        <div class="mt16"><button class="btn btn-p" onclick="runBRE1()">Check My Offer</button></div>
+      </div>
+
+      <div id="b2-offer-section" class="hide">
+        <div class="profile-section-hdr">🎉 Your Pre-Approved Indicative Offer</div>
+        <div class="offer-card">
+          <div class="og">Sanction Verified,</div>
+          <div class="on_" id="offn">Customer</div>
+          <div class="ol">Indicative Eligible Limit</div>
+          <div class="oa"><span>₹</span><span id="bre1-display-amt">11,00,000</span></div>
+          <div class="os">Based on automated demographic risk parameters</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-s" id="bre1-hl-trigger" style="flex:1;" onclick="togHL_BRE1()">Need Higher Loan</button>
+          <button class="btn btn-p" id="bre1-confirm-trigger" style="flex:1.2;" onclick="proceedToStep3()">Confirm &amp; Proceed</button>
+        </div>
+
+        <div class="expand" id="hl-sec-bre1">
+          <div class="div"></div>
+          <div class="fg">
+            <label class="lbl">Required Revised Loan Amount <span class="req">*</span></label>
+            <div class="aw"><span class="ap">₹</span><input type="tel" id="hl-a-bre1" placeholder="Enter requested limit" oninput="numOnlyFormatter(this)"/></div>
+            <div class="hint" id="bre1-hl-error-msg" style="color:var(--error); font-weight:500;"></div>
+          </div>
+          
+          <label class="lbl">Choose Salary Account Bank <span class="req">*</span></label>
+          <div id="hl-banks-bre1" style="margin-bottom:15px;">
+            <div class="bo" onclick="selBankBRE1(this,'HDFC Bank')"><div class="bic">H</div><div><div class="bn">HDFC Bank Salary</div><div class="bt">Secure credential access</div></div><div class="bb">Instant</div></div>
+            <div class="bo" onclick="selBankBRE1(this,'ICICI Bank')"><div class="bic">I</div><div><div class="bn">ICICI Bank Salary</div><div class="bt">Secure API verification</div></div></div>
+          </div>
+
+          <label class="lbl">Select Verification Channel:</label>
+          <div class="bo" onclick="runBRE1_higher_AA()"><div class="bic">🔗</div><div><div class="bn">Account Aggregator (Fastest)</div><div class="bt">Runs BRE2 income verification model instantly</div></div><div class="bb" style="background:#E6F7F1; color:#00875A;">ACTIVE</div></div>
+          <div class="bo" style="opacity:0.5; pointer-events:none;"><div class="bic">🔑</div><div><div class="bn">Net Banking</div><div class="bt">Display Only</div></div></div>
+          <div class="bo" style="opacity:0.5; pointer-events:none;"><div class="bic">📁</div><div><div class="bn">Upload Bank Statement</div><div class="bt">Display Only</div></div></div>
+
+          <div class="ldr" id="bre1-hl-loader"><div class="spin"></div><div class="lt">Verifying income metrics (BRE2)...</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="block locked" id="b3">
+    <div class="blk-hdr" onclick="expandBlock('b3')">
+      <div class="blk-l"><div class="blk-num">3</div><div><div class="blk-title">Car Selection &amp; On-Road Pricing</div><div class="blk-sum" id="b3s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      <div class="cs" id="car-s"><span class="csc" onclick="rstCar()">Change</span><div class="csn" id="csn"></div><div class="css_" id="css_"></div></div>
+      <div id="car-br">
+        <div class="sw"><span class="si">🔍</span><input type="text" id="car-i" placeholder="Search car name…" oninput="srchCar(this.value)"/></div>
+        <div class="drop" id="car-d"></div>
+        <div class="divt">or browse popular brands</div>
+        <div class="bg">
+          <div class="bc" onclick="selBr('Maruti Suzuki')">Maruti Suzuki</div>
+          <div class="bc" onclick="selBr('Hyundai')">Hyundai</div>
+          <div class="bc" onclick="selBr('Tata')">Tata</div>
+        </div>
+      </div>
+      <div class="fg hide mt12" id="dlr-g"><label class="lbl">Dealer Near You <span class="req">*</span></label>
+        <div class="sw"><span class="si">📍</span><input type="text" id="dlr-i" placeholder="Select dealer" readonly onclick="openSheet('dealer','Select Dealer')"/></div>
+      </div>
+
+      <div class="div"></div>
+
+      <div class="fg"><label class="lbl">Ex-Showroom Price <span class="req">*</span></label><div class="aw"><span class="ap">₹</span><input type="tel" id="exs" placeholder="0" oninput="numOnlyFormatter(this);priceMatrixCalculations()"/></div></div>
+      
+      <div class="fg">
+        <label class="lbl">Dealer Discount (If applicable)</label>
+        <div class="aw"><span class="ap">₹</span><input type="tel" id="dsc" placeholder="0" oninput="numOnlyFormatter(this);priceMatrixCalculations()"/></div>
+        <div class="hint" id="dsc-limit-msg" style="color:var(--gray-t);"></div>
+      </div>
+
+      <div class="tog-row">
+        <div><div class="tog-lbl">Include RTO in Loan</div><div class="tog-sub">Approx 8% of ex-showroom</div></div>
+        <div class="tog on" id="rto-t" onclick="this.classList.toggle('on');priceMatrixCalculations()"></div>
+      </div>
+      <div class="fg mt8" id="rto-g">
+        <label class="lbl">RTO Amount</label>
+        <div class="aw"><span class="ap">₹</span><input type="tel" id="rto" placeholder="0" oninput="numOnlyFormatter(this);priceMatrixCalculations()"/></div>
+        <div class="hint" id="rto-limit-msg" style="color:var(--gray-t);"></div>
+      </div>
+
+      <div class="slbl">Car Insurance (Optional — Tapping auto-saves on processing fees)</div>
+      <div class="ic" id="ci-h" onclick="selCI('hdfc',this)">
+        <div class="ih"><div class="it">HDFC ERGO Car Insurance</div><div class="ib">Waiver benefit</div></div>
+        <div class="ibf">✓ Zero Processing Fees if selected</div>
+        <input type="tel" id="ci-ha" placeholder="Enter premium ₹" class="hide mt8" style="width:100%;padding:10px 12px;border:1.5px solid var(--gray-mid);border-radius:var(--rs);font-size:16px;" oninput="numOnlyFormatter(this);priceMatrixCalculations()"/>
+      </div>
+      <div class="ic" id="ci-n" onclick="selCI('none',this)"><div class="it">I will organize separate insurance</div></div>
+
+      <div class="ec mt12"><div><div class="el">Estimated Total On-Road Cost</div><div class="esb" id="or-bk"></div></div><div class="ea" id="or-tot">₹0</div></div>
+      <div class="mt16"><button class="btn btn-p" id="car-pricing-continue" onclick="confPrice()">Confirm &amp; Proceed</button></div>
+    </div>
+  </div>
+
+  <div class="block locked" id="b4">
+    <div class="blk-hdr" onclick="expandBlock('b4')">
+      <div class="blk-l"><div class="blk-num">4</div><div><div class="blk-title">Configure Loan Amount &amp; Terms</div><div class="blk-sum" id="b4s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      <div class="pill">Approved Up To: <strong id="lmax">₹11,00,000</strong></div>
+      
+      <div class="fg">
+        <label class="lbl">Requested Loan Amount <span class="req">*</span></label>
+        <div class="aw"><span class="ap">₹</span><input type="tel" id="la" placeholder="Enter required amount" oninput="numOnlyFormatter(this);calcEMI()"/></div>
+        <div class="hint" id="la-limit-msg" style="color:var(--gray-t);"></div>
+      </div>
+
+      <div class="fg"><label class="lbl">Preferred Tenure <span class="req">*</span></label>
+        <div class="tenrow">
+          <div class="tc_" onclick="selTen(24,this)">24 mo</div>
+          <div class="tc_" onclick="selTen(36,this)">36 mo</div>
+          <div class="tc_" onclick="selTen(48,this)">48 mo</div>
+          <div class="tc_ sel" onclick="selTen(60,this)">60 mo</div>
+          <div class="tc_" onclick="selTen(72,this)">72 mo</div>
+        </div>
+      </div>
+
+      <div class="ec"><div><div class="el">Calculated Monthly EMI</div><div class="esb" id="esub">60 months · 8.5% p.a.</div></div><div class="ea" id="edisp">₹—</div></div>
+
+      <div class="ic" id="li-c" onclick="togLI(this)">
+        <div class="ih"><div class="it">Loan Protection Cover (Optional)</div><div class="ib">-0.25% Rate</div></div>
+        <div class="ibf">✓ Lowers your application interest rate immediately</div>
+      </div>
+
+      <div class="div"></div>
+      <button class="btn btn-s" id="step4-hl-trigger" onclick="togHL()">Need Higher Loan</button>
+      <div class="expand" id="hl-sec">
+        <div class="fg">
+          <label class="lbl">Required Revised Loan Amount <span class="req">*</span></label>
+          <div class="aw"><span class="ap">₹</span><input type="tel" id="hl-a" placeholder="Enter requested limit" oninput="numOnlyFormatter(this)"/></div>
+          <div class="hint" id="bre2-hl-error-msg" style="color:var(--error); font-weight:500;"></div>
+        </div>
+        
+        <label class="lbl">Choose Salary Account Bank <span class="req">*</span></label>
+        <div id="hl-banks" style="margin-bottom:15px;">
+          <div class="bo" onclick="selBank(this,'HDFC Bank')"><div class="bic">H</div><div><div class="bn">HDFC Bank Salary</div><div class="bt">Repayment verification</div></div><div class="bb">Secure</div></div>
+          <div class="bo" onclick="selBank(this,'ICICI Bank')"><div class="bic">I</div><div><div class="bn">ICICI Bank Salary</div><div class="bt">Alternate account checking</div></div></div>
+        </div>
+
+        <label class="lbl">Select Verification Channel:</label>
+        <div class="bo" onclick="runBRE2_AA()"><div class="bic">🔗</div><div><div class="bn">Account Aggregator</div><div class="bt">Consent-based verification (Fastest)</div></div><div class="bb" style="background:#E6F7F1; color:#00875A;">ACTIVE</div></div>
+        <div class="bo" style="opacity:0.5; pointer-events:none;"><div class="bic">🔑</div><div><div class="bn">Net Banking</div><div class="bt">Verify via login passwords</div></div></div>
+        <div class="bo" style="opacity:0.5; pointer-events:none;"><div class="bic">📁</div><div><div class="bn">Upload Bank Statement</div><div class="bt">Attach PDF structure</div></div></div>
+
+        <div class="ldr" id="bre2-l"><div class="spin"></div><div class="lt">Analyzing statement parameters...</div></div>
+      </div>
+
+      <div class="mt16"><button class="btn btn-p" id="loan-setup-continue" onclick="confLoan()">Confirm &amp; Proceed</button></div>
+    </div>
+  </div>
+
+  <div class="block locked" id="b5">
+    <div class="blk-hdr" onclick="expandBlock('b5')">
+      <div class="blk-l"><div class="blk-num">5</div><div><div class="blk-title">Personal details and eKYC</div><div class="blk-sum" id="b5s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      
+      <div id="profile-details-subsection">
+        <div class="aabox">
+          <div class="aat">⚡ Fast-Track via Aadhaar Vault</div>
+          <div class="aas">Auto-fills permanent address registry in 1-tap</div>
+          <button class="btn btn-p btn-sm" onclick="aaFill()">Fetch from Aadhaar Portal</button>
+        </div>
+
+        <div class="profile-section-hdr">🏠 Residency Details</div>
+        <div class="fg"><label class="lbl">Residence Ownership Class <span class="req">*</span></label><select id="rst"><option value="">Select Ownership</option><option>Owned</option><option>Rented</option><option>Parental</option></select></div>
+        <div class="fg"><label class="lbl">Current Correspondence Address <span class="req">*</span></label><input type="text" id="adr" placeholder="House/Flat No, Block, Street"/></div>
+        
+        <div class="fg">
+          <label class="lbl">Pincode <span class="req">*</span></label>
+          <input type="tel" id="pin" maxlength="6" placeholder="6-digit pincode" oninput="numOnly(this);fetchPin(this.value)"/>
+          <div class="hint" id="pinr"></div>
+        </div>
+        
+        <div class="tog-row"><span class="ts">My permanent address is identical to current correspondence</span><div class="tog on" id="same-t" onclick="togSame(this)"></div></div>
+        <div class="fg hide" id="perm-g"><label class="lbl">Permanent Registered Address</label><input type="text" id="perm-a" placeholder="Enter complete permanent address"/></div>
+
+        <div class="profile-section-hdr">📧 Contact Coordinates</div>
+        <div class="fg"><label class="lbl">Personal Email Address <span class="req">*</span></label><div class="iw"><input type="email" id="eml" placeholder="name@email.com"/><span class="iico" style="cursor:pointer;color:var(--navy-l);" onclick="vrfEml()">Verify</span></div></div>
+        <div class="fg"><label class="lbl">Work / Corporate Email</label><input type="email" id="oeml" placeholder="work@company.com"/></div>
+
+        <div class="profile-section-hdr">💼 Occupational Annexures</div>
+        <div class="fg"><label class="lbl">Workplace Office Address <span class="req">*</span></label><input type="text" id="oadr" placeholder="Complete office location address"/></div>
+        <div class="fg"><label class="lbl">Employee Code</label><input type="text" id="eid" placeholder="Optional Employee Identifier"/></div>
+
+        <div class="profile-section-hdr">📋 Statutory Classifications</div>
+        <div class="tog-row"><span>Indian National Resident?</span><div class="tog on" id="res-t" onclick="this.classList.toggle('on')"></div></div>
+        <div class="fg mt12"><label class="lbl">Regulatory Category <span class="req">*</span></label>
+          <div class="chips"><div class="chip" onclick="chpSel(this,'reg')">Domestic</div><div class="chip" onclick="chpSel(this,'reg')">NRI</div></div>
+        </div>
+
+        <div class="consent"><div class="ci"><input type="checkbox" id="cprof" checked/><label class="ctxt" for="cprof">I declare all demographic data declared above is clean and verified.</label></div></div>
+        <div class="mt16"><button class="btn btn-p" onclick="completeProfileDetails()">Confirm &amp; Complete KYC</button></div>
+      </div>
+
+      <div id="kyc-subsection" class="hide">
+        <div class="div"></div>
+        <div class="profile-section-hdr">🔒 Instant Biometric KYC Access</div>
+        <div class="pill">Biometric Match parameters verified before final loan underwriting is stamped.</div>
+        
+        <div class="ko rec" id="face-gate-btn" onclick="doFaceAuth()"><div class="ki">😊</div><div><div class="kt">Face Match Gateway</div><div class="ks">Secure selfie analysis · Completes instantly</div></div><div class="kb">RECOMMENDED</div></div>
+        <div class="ko" id="aadhaar-gate-btn" onclick="doAadhaarKYC()"><div class="ki">🆔</div><div><div class="kt">Aadhaar OTP eKYC Integration</div><div class="ks">Requires verification via registered SIM</div></div></div>
+        
+        <div id="inline-aadhaar-otp-box" class="hide" style="background:var(--blue-soft);padding:14px;border-radius:var(--rs);margin-top:12px;">
+          <label class="lbl">Enter 6-digit Aadhaar OTP <span class="req">*</span></label>
+          <input type="tel" id="inline-aadhaar-otp" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="000000" style="font-size:20px;text-align:center;letter-spacing:6px;font-weight:bold;width:100%;" oninput="numOnly(this);checkInlineOTP(this)"/>
+          <div class="hint" id="otp-error-hint" style="color:var(--gray-t);margin-top:8px;">A secure 6-digit numeric verification code was sent to your registered device.</div>
+        </div>
+
+        <div class="ldr" id="bre3-l"><div class="spin"></div><div class="lt">Running final underwriting engine (BRE 3)...</div></div>
+      </div>
+
+      <div id="final-offer-subsection" class="hide">
+        <div class="div"></div>
+        <div class="profile-section-hdr">🎉 Final Loan Sanction Proposal</div>
+        <div class="offer-card">
+          <div class="og">Sanction Verified,</div>
+          <div class="on_" id="fn-nm">Customer</div>
+          <div class="ol">Sanctioned Principal Loan Value</div>
+          <div class="oa"><span>₹</span><span id="fn-a">11,00,000</span></div>
+          <div class="os">Post Final Credit Risk Assessment</div>
+          <div class="ometa">
+            <div class="om"><div class="omv" id="fn-r">8.5%</div><div class="omk">Rate p.a.</div></div>
+            <div class="om"><div class="omv" id="fn-e">₹22,500</div><div class="omk">Monthly EMI</div></div>
+            <div class="om"><div class="omv" id="fn-pf">₹2,300</div><div class="omk">Processing Fee</div></div>
+          </div>
+        </div>
+        <div class="ct">
+          <div class="cr"><span class="ck">Vehicle Specifications</span><span class="cv" id="fn-car">—</span></div>
+          <div class="cr"><span class="ck">Partner Dealership</span><span class="cv" id="fn-dlr">—</span></div>
+          <div class="cr"><span class="ck">On-Road price value</span><span class="cv" id="fn-or">—</span></div>
+          <div class="cr"><span class="ck">Approved Loan Principal</span><span class="cv" id="fn-la">—</span></div>
+          <div class="cr"><span class="ck">Term</span><span class="cv" id="fn-tn">—</span></div>
+        </div>
+        <div class="consent mt12"><div class="ci"><input type="checkbox" id="cfin" checked/><label class="ctxt" for="cfin">I hereby accept the finalized digital sanction proposal and authorize HDFC Bank to initiate disbursement channels.</label></div></div>
+        <div class="mt16"><button class="btn btn-p" onclick="accFinal()">Accept Sanction &amp; Sign Agreement</button></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="block locked" id="b6">
+    <div class="blk-hdr" onclick="expandBlock('b6')">
+      <div class="blk-l"><div class="blk-num">6</div><div><div class="blk-title">Setup NACH &amp; Confirm Disbursement</div><div class="blk-sum" id="b6s"></div></div></div>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="blk-body">
+      
+      <div id="mandate-subsection">
+        <div class="pill">Set up a one-time NACH Autodebit to automate repayments. No manual transfers are required.</div>
+        <div class="slbl">Register repayment account through:</div>
+        <div id="mnd-bks">
+          <div class="bo" onclick="selMB(this,'HDFC Bank')"><div class="bic">H</div><div><div class="bn">HDFC Bank</div><div class="bt">Secure login authentication</div></div><div class="bb">FASTEST</div></div>
+          <div class="bo" onclick="selMB(this,'ICICI Bank')"><div class="bic">I</div><div><div class="bn">ICICI Bank</div><div class="bt">Repayment API access</div></div></div>
+          <div class="bo" onclick="selMB(this,'Other')"><div class="bic">+</div><div><div class="bn">Specify Alternate Bank</div><div class="bt">Manual parameter entry</div></div></div>
+        </div>
+        <div id="man-bk" class="hide mt12">
+          <div class="fg"><label class="lbl">Repayment Account Number <span class="req">*</span></label><input type="tel" id="acno" placeholder="Enter bank account number" oninput="numOnly(this)"/></div>
+          <div class="fg"><label class="lbl">IFSC Code <span class="req">*</span></label><input type="text" id="ifsc" maxlength="11" placeholder="IFSC Code" oninput="this.value=this.value.toUpperCase();chkIF(this.value)"/><div class="hint" id="ifsc-r"></div></div>
+          <div class="fg"><label class="lbl">Repayment Account Class <span class="req">*</span></label><div class="chips"><div class="chip" onclick="chpSel(this,'acct')">Savings Account</div><div class="chip" onclick="chpSel(this,'acct')">Current Account</div></div></div>
+        </div>
+        <div class="consent mt12"><div class="ci"><input type="checkbox" id="cmnd" checked/><label class="ctxt" for="cmnd">I authorize HDFC Bank to debit EMI values from the selected account via e-NACH channels.</label></div></div>
+        <div class="mt16"><button class="btn btn-p" onclick="setupMnd()">Register NACH &amp; Disburse</button></div>
+      </div>
+
+      <div id="disbursement-subsection" class="hide">
+        <div class="sscr">
+          <div class="sic">🎉</div>
+          <div class="stit" id="dis-t">Congratulations!</div>
+          <div class="samt" id="dis-a">₹11,00,000</div>
+          <div class="ssub" id="dis-s">Loan funds disbursed to partner dealer</div>
+          <div class="ct mt8">
+            <div class="cr"><span class="ck">Repayment Autodebit Bank</span><span class="cv" id="dis-bk">—</span></div>
+            <div class="cr"><span class="ck">Repayment Trigger Date</span><span class="cv">1st of next billing period</span></div>
+            <div class="cr"><span class="ck">Consolidated Monthly EMI</span><span class="cv tn fw7" id="dis-e">—</span></div>
+          </div>
+          <div class="dlinks">
+            <a class="dl" href="#"><span class="dic">📄</span>Sanction Agreement Letter<span style="margin-left:auto;font-size:11px;color:var(--gray-t);">Download PDF</span></a>
+            <a class="dl" href="#"><span class="dic">🎟</span>Fulfillment Delivery E-Voucher<span style="margin-left:auto;font-size:11px;color:var(--gray-t);">Download Token</span></a>
+          </div>
+        </div>
+        <div style="background:var(--gray);border-radius:var(--rs);padding:14px;margin-top:6px;">
+          <div style="font-size:13px;font-weight:600;margin-bottom:8px;">Help us refine our process. Rate your experience:</div>
+          <div class="nps"><button class="nb" onclick="selNPS(this)">1</button><button class="nb" onclick="selNPS(this)">2</button><button class="nb" onclick="selNPS(this)">3</button><button class="nb" onclick="selNPS(this)">4</button><button class="nb" onclick="selNPS(this)">5</button><button class="nb" onclick="selNPS(this)">6</button><button class="nb" onclick="selNPS(this)">7</button><button class="nb" onclick="selNPS(this)">8</button><button class="nb" onclick="selNPS(this)">9</button><button class="nb" onclick="selNPS(this)">10</button></div>
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gray-t);margin-top:3px;"><span>Needs Improvement</span><span>Excellent</span></div>
+          <div class="mt12"><button class="btn btn-p" onclick="alert('Thank you for choosing HDFC Bank Xpress Car Loans!')">Complete Evaluation &amp; Terminate</button></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><div class="ft">HDFC Bank Ltd. · IRDAI Reg. CA0010 · Credit at sole discretion of HDFC Bank. Interest rates subject to change. *T&amp;C apply.</div>
+</div><div class="ov" id="ov" onclick="closeSheet()">
+  <div class="sht" onclick="event.stopPropagation()">
+    <div class="shdl"></div>
+    <div class="shtit" id="sh-t"></div>
+    <div class="sw hide" id="sh-sw"><span class="si">🔍</span><input type="text" id="sh-si" placeholder="Filter options…" oninput="filtSh(this.value)"/></div>
+    <ul class="shl" id="sh-l"></ul>
+    <div class="mt8"><button class="btn btn-g" onclick="closeSheet()">Dismiss</button></div>
+  </div>
+</div>
+
+<script>
+// STATE DEFINITION
+var S={
+  mob:'',custName:'',offerAmt:1100000,rate:8.5,hlBank:'',
+  brand:'',model:'',variant:'',dealer:'',
+  exShowroom:0,dealerDiscount:0,rtoCost:0,carInsPremium:0,onRoad:0,
+  loanAmt:0,tenure:60,emi:0,mandBank:'',carInsT:'none',loanIns:false,
+  profileUnlocked:false,kycPassed:false,hlBRE1Requested:false,hlBRE2Requested:false
+};
+var shType='',tmr=null,chipState={};
+
+// NUMERIC CONTROL
+function numOnly(el){el.value=el.value.replace(/[^0-9]/g,'');}
+
+// DYNAMIC COMMA FORMATTER WHILE KEEPING CURSOR POSITION INTUITIVE
+function numOnlyFormatter(el) {
+  var cleanVal = el.value.replace(/[^0-9]/g, '');
+  if (!cleanVal) {
+    el.value = '';
+    return;
+  }
+  var parsed = parseInt(cleanVal, 10);
+  el.value = parsed.toLocaleString('en-IN');
+}
+
+function getRawNum(id) {
+  var val = document.getElementById(id).value;
+  return parseFloat(val.replace(/,/g, '')) || 0;
+}
+
+function setRawNum(id, num) {
+  var el = document.getElementById(id);
+  if (el) {
+    el.value = Math.round(num).toLocaleString('en-IN');
+  }
+}
+
+// CONFIGURE STAMPED AGE 18 YEARS AGO TODAY
+window.addEventListener('DOMContentLoaded', function() {
+  var dobField = document.getElementById('dob');
+  if(dobField) {
+    var today = new Date();
+    var y18 = today.getFullYear() - 18;
+    var m = String(today.getMonth() + 1).padStart(2, '0');
+    var d = String(today.getDate()).padStart(2, '0');
+    var defaultVal = y18 + '-' + m + '-' + d;
+    dobField.setAttribute('max', defaultVal);
+    dobField.value = defaultVal;
+  }
+});
+
+// ACCORDION CONTROL
+function blkTap(id){
+  var b=document.getElementById(id);
+  if(b.classList.contains('locked')||b.classList.contains('done')) return;
+}
+function expandBlock(id) {
+  var b=document.getElementById(id);
+  if(b.classList.contains('locked')) return;
+  
+  document.querySelectorAll('.block').forEach(function(el){
+    el.classList.remove('active');
+  });
+  b.classList.add('active');
+}
+function unlock(id){
+  var b=document.getElementById(id);
+  b.classList.remove('locked');
+  b.classList.add('active');
+  setTimeout(function(){b.scrollIntoView({behavior:'smooth',block:'start'});},260);
+}
+function markDone(id,txt){
+  var b=document.getElementById(id);
+  b.classList.remove('active');
+  b.classList.add('done');
+  var s=document.getElementById(id+'s');
+  if(s&&txt){s.textContent=txt;s.style.display='block';}
+}
+function stepUp(n){
+  for(var i=1;i<=6;i++){
+    var el=document.getElementById('s'+i);
+    el.classList.remove('active','done','locked');
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+    else el.classList.add('locked');
+  }
+}
+function chipActiveStateLock(container) {
+  container.querySelectorAll('.chip').forEach(function(c) {
+    if(!c.classList.contains('sel')) {
+      c.style.opacity = '0.5';
+      c.style.pointerEvents = 'none';
+    } else {
+      c.style.borderWidth = '2px';
+    }
+  });
+}
+
+// CHIP SELECTOR
+function chpSel(el,grp){
+  var container = el.closest('.chips');
+  if(container.classList.contains('locked-field')) return;
+  container.querySelectorAll('.chip').forEach(function(c){c.classList.remove('sel');});
+  el.classList.add('sel');
+  chipState[grp]=el.textContent.trim();
+}
+
+// STEP 1: MOBILE & VERIFICATION
+function mobChk(){
+  var v=document.getElementById('mob').value;
+  var ic=document.getElementById('mob-ic');
+  if(v.length===10){ic.textContent='✓';ic.style.color='var(--green)';}
+  else{ic.textContent='';}
+}
+function sendOTP(){
+  var mob=document.getElementById('mob').value;
+  if(mob.length!==10){alert('Enter a valid 10-digit mobile identifier');return;}
+  S.mob=mob;
+  document.getElementById('otp-mob').textContent=mob.replace(/(\d{5})(\d{5})/,'XXXXX$2');
+  document.getElementById('mob-sc').classList.add('hide');
+  document.getElementById('otp-sc').classList.remove('hide');
+  startTmr();
+  document.getElementById('o1').focus();
+}
+function startTmr(){
+  var s=30;
+  document.getElementById('otmr').textContent=s+'s';
+  if(tmr) clearInterval(tmr);
+  tmr=setInterval(function(){
+    s--;
+    if(s<=0){clearInterval(tmr);document.getElementById('otmr').innerHTML='<span onclick="sendOTP()">Resend OTP</span>';}
+    else document.getElementById('otmr').textContent=s+'s';
+  },1000);
+}
+function om(el,nxt){
+  el.value=el.value.replace(/\D/g,'');
+  if(el.value.length===1&&nxt) document.getElementById(nxt).focus();
+  var all=['o1','o2','o3','o4','o5','o6'].map(function(i){return document.getElementById(i).value;}).join('');
+  if(all.length===6) verOTP();
+}
+function ob(e,prev){if(e.key==='Backspace'&&e.target.value===''&&prev) document.getElementById(prev).focus();}
+function od(){verOTP();}
+
+function verOTP(){
+  var otp=['o1','o2','o3','o4','o5','o6'].map(function(i){return document.getElementById(i).value;}).join('');
+  if(otp.length<6) return;
+  if(tmr) clearInterval(tmr);
+  
+  var loader = document.getElementById('otp-verifying-loader');
+  var verifyBtn = document.getElementById('otp-ver-btn');
+  loader.classList.add('show');
+  verifyBtn.disabled = true;
+
+  setTimeout(function() {
+    loader.classList.remove('show');
+    verifyBtn.disabled = false;
+
+    var mobInput = document.getElementById('mob');
+    mobInput.classList.add('locked-field');
+    mobInput.readOnly = true;
+
+    markDone('b1','+91 '+S.mob.replace(/(\d{6})(\d{4})/,'******$2'));
+    unlock('b2');
+    stepUp(2);
+  }, 1200);
+}
+
+// STEP 2: PROFILE & PAN
+function panFmt(el){
+  el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  var ok=/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(el.value);
+  var ic=document.getElementById('pan-ic');
+  if(el.value.length===10){
+    ic.textContent=ok?'✓':'✗';
+    ic.style.color=ok?'var(--green)':'var(--error)';
+    el.className=ok?'ok':'err';
+  } else {ic.textContent='';el.className='';}
+}
+
+var COS=['HDFC Bank','ICICI Bank','Tata Consultancy Services','Infosys','Wipro','HCL Technologies','Reliance Industries','Bajaj Finance'];
+function srchCo(v){
+  var d=document.getElementById('co-d');
+  if(!v||v.length<2){d.style.display='none';return;}
+  var m=COS.filter(function(c){return c.toLowerCase().indexOf(v.toLowerCase())>-1;}).slice(0,6);
+  if(!m.length){d.style.display='none';return;}
+  d.innerHTML=m.map(function(x){return '<div class="di" onclick="pickCo(\''+x+'\')">'+x+'</div>';}).join('');
+  d.style.display='block';
+}
+function pickCo(n){
+  document.getElementById('co').value=n;
+  document.getElementById('co-d').style.display='none';
+}
+
+function runBRE1(){
+  var pan=document.getElementById('pan');
+  var name=document.getElementById('pname');
+  var dob=document.getElementById('dob');
+
+  if(pan.value.length!==10){alert('Enter your 10-digit PAN number');return;}
+  if(!name.value.trim()){alert('Name field required');return;}
+  if(!dob.value){alert('Date of Birth required');return;}
+
+  if(!chipState['pep'] || !chipState['dir'] || !chipState['hof']) {
+    alert("Please answer all regulatory declarations inside the yellow card before continuing.");
+    return;
+  }
+
+  var birthDate = new Date(dob.value);
+  var today = new Date();
+  var age = today.getFullYear() - birthDate.getFullYear();
+  var m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+  }
+  if (age < 18) {
+    alert("Underage Alert: Minimum applicant profile threshold requires 18 years of age.");
+    return;
+  }
+
+  S.custName=name.value.trim();
+  var ld=document.getElementById('bre1-l');
+  ld.classList.add('show');
+  document.querySelector('#b2 .btn-p').disabled=true;
+
+  setTimeout(function(){
+    ld.classList.remove('show');
+    document.querySelector('#b2 .btn-p').disabled=false;
+    document.getElementById('nsdl-st').textContent='✓ Demographics authenticated with NSDL records';
+    document.getElementById('nsdl-st').style.color='var(--green)';
+    
+    pan.classList.add('locked-field'); pan.readOnly = true;
+    name.classList.add('locked-field'); name.readOnly = true;
+    dob.classList.add('locked-field'); dob.readOnly = true;
+    document.getElementById('co').classList.add('locked-field');
+    document.getElementById('ind').classList.add('locked-field');
+    document.querySelectorAll('#b2 .chips').forEach(function(el){
+      el.classList.add('locked-field');
+      chipActiveStateLock(el);
+    });
+
+    document.getElementById('b2-input-fields').classList.add('hide');
+    document.getElementById('offn').textContent = S.custName.split(' ')[0];
+    document.getElementById('bre1-display-amt').textContent = fmt(S.offerAmt);
+    document.getElementById('b2-offer-section').classList.remove('hide');
+  },2000);
+}
+
+function togHL_BRE1(){
+  if(S.hlBRE1Requested) return;
+  document.getElementById('hl-sec-bre1').classList.toggle('show');
+}
+
+function selBankBRE1(el, bankName) {
+  document.querySelectorAll('#hl-banks-bre1 .bo').forEach(function(b){
+    b.classList.remove('sel');
+  });
+  el.classList.add('sel');
+  S.hlBank = bankName;
+}
+
+// ACCOUNT AGGREGATOR ENGINE FOR BRE1 (BRE2 Run)
+function runBRE1_higher_AA(){
+  var amtInput = document.getElementById('hl-a-bre1');
+  var errorLabel = document.getElementById('bre1-hl-error-msg');
+  var val = getRawNum('hl-a-bre1');
+  
+  if(!S.hlBank) {
+    alert("Please select your Salary Account Bank first.");
+    return;
+  }
+  if(val <= 1100000) {
+    amtInput.classList.add('err');
+    errorLabel.textContent = "❌ Your requested loan amount must be greater than your current pre-approved offer (₹11,00,000)";
+    return;
+  }
+  
+  amtInput.classList.remove('err');
+  errorLabel.textContent = "";
+  
+  var ld = document.getElementById('bre1-hl-loader');
+  ld.classList.add('show');
+  
+  setTimeout(function(){
+    ld.classList.remove('show');
+    S.offerAmt = val;
+    S.hlBRE1Requested = true;
+    
+    // GREY OUT AND DISABLE THE BRE1 NEED HIGHER LOAN TRIGGERS IMMEDIATELY
+    var hlTriggerBtn = document.getElementById('bre1-hl-trigger');
+    hlTriggerBtn.style.opacity = "0.4";
+    hlTriggerBtn.style.pointerEvents = "none";
+    document.getElementById('hl-sec-bre1').classList.remove('show');
+    
+    document.getElementById('bre1-display-amt').textContent = fmt(S.offerAmt);
+    
+    // DIRECT TRANSITION TO THE NEXT LOGICAL BLOCK
+    proceedToStep3();
+  },2000);
+}
+
+function proceedToStep3(){
+  markDone('b2', 'Indicative Offer: ₹' + fmt(S.offerAmt));
+  unlock('b3');
+  stepUp(3);
+}
+
+// STEP 3: CAR SELECTION & PRICE MATRIX
+var CARS={'Maruti Suzuki':['Swift','Baleno','Brezza','Ertiga','Grand Vitara'],'Hyundai':['i20','Creta','Venue','Alcazar'],'Tata':['Nexon','Safari','Altroz','Punch']};
+var FLAT=[];
+Object.keys(CARS).forEach(function(b){CARS[b].forEach(function(m){FLAT.push({b:b,m:m});});});
+
+function srchCar(v){
+  var d=document.getElementById('car-d');
+  if(!v||v.length<2){d.style.display='none';return;}
+  var res=FLAT.filter(function(c){return c.m.toLowerCase().indexOf(v.toLowerCase())>-1||c.b.toLowerCase().indexOf(v.toLowerCase())>-1;}).slice(0,8);
+  if(!res.length){d.style.display='none';return;}
+  d.innerHTML=res.map(function(r){return '<div class="di" onclick="pickCar(\''+r.b+'\',\''+r.m+'\')"><strong>'+r.m+'</strong> <span style="color:var(--gray-t)">· '+r.b+'</span></div>';}).join('');
+  d.style.display='block';
+}
+function pickCar(b,m){
+  S.brand=b;S.model=m;
+  document.getElementById('car-d').style.display='none';
+  document.getElementById('car-i').value=b+' '+m;
+  openSheet('variant',b+' '+m+' — Variant');
+}
+function selBr(b){S.brand=b;openSheet('model','Select '+b+' Model');}
+
+function openSheet(type,title){
+  shType=type;
+  document.getElementById('sh-t').textContent=title;
+  var list=document.getElementById('sh-l');
+  var sw=document.getElementById('sh-sw');
+  var items=[];
+  if(type==='model'){items=CARS[S.brand]||[];sw.classList.remove('hide');}
+  else if(type==='variant'){items=['HTK','LXI','VXI','Alpha','ZXI+'];sw.classList.add('hide');}
+  else if(type==='dealer'){items=['Lohia '+S.brand,'Infina '+S.brand,'Magnus '+S.brand];sw.classList.remove('hide');}
+  list.innerHTML=items.map(function(i){return '<li class="shi" onclick="shSel(\''+i+'\')">'+i+' <span class="shck">✓</span></li>';}).join('');
+  document.getElementById('sh-si').value='';
+  document.getElementById('ov').classList.add('show');
+}
+function filtSh(v){document.querySelectorAll('.shi').forEach(function(i){i.style.display=i.textContent.toLowerCase().indexOf(v.toLowerCase())>-1?'flex':'none';});}
+function shSel(v){
+  if(shType==='model'){S.model=v;closeSheet();openSheet('variant',S.brand+' '+v+' — Variant');}
+  else if(shType==='variant'){S.variant=v;closeSheet();document.getElementById('dlr-g').classList.remove('hide');openSheet('dealer','Dealer for '+S.model+' '+v);}
+  else if(shType==='dealer'){S.dealer=v;closeSheet();showCarSum();}
+}
+function closeSheet(){document.getElementById('ov').classList.remove('show');}
+function showCarSum(){
+  document.getElementById('csn').textContent=S.brand+' '+S.model+' '+S.variant;
+  document.getElementById('css_').textContent=S.dealer;
+  document.getElementById('dlr-i').value = S.dealer;
+  document.getElementById('car-s').classList.add('show');
+  document.getElementById('car-br').style.display='none';
+  priceMatrixCalculations();
+}
+function rstCar(){
+  S.brand=S.model=S.variant=S.dealer='';
+  document.getElementById('car-s').classList.remove('show');
+  document.getElementById('car-br').style.display='block';
+  document.getElementById('car-i').value='';
+  document.getElementById('dlr-i').value='';
+  document.getElementById('dlr-g').classList.add('hide');
+  priceMatrixCalculations();
+}
+
+function priceMatrixCalculations(){
+  var exs = getRawNum('exs');
+  var dscField = document.getElementById('dsc');
+  var rtoField = document.getElementById('rto');
+  
+  var maxDisc = Math.floor(exs * 0.50);
+  var maxRto = Math.floor(exs * 0.10);
+
+  if(exs > 0) {
+    if(!rtoField.dataset.userEdited) {
+      rtoField.value = Math.floor(exs * 0.08).toLocaleString('en-IN');
+    }
+    if(!S.insuranceEdited && S.carInsT === 'hdfc') {
+      document.getElementById('ci-ha').value = Math.floor(exs * 0.03).toLocaleString('en-IN');
+    }
+  } else {
+    rtoField.value = '';
+    document.getElementById('ci-ha').value = '';
+  }
+
+  if(exs > 0) {
+    dscField.placeholder = "Max Limit: ₹" + fmt(maxDisc);
+    rtoField.placeholder = "Max Limit: ₹" + fmt(maxRto);
+  } else {
+    dscField.placeholder = "0";
+    rtoField.placeholder = "0";
+  }
+
+  var inputDisc = getRawNum('dsc');
+  var inputRto = getRawNum('rto');
+  var continueBtn = document.getElementById('car-pricing-continue');
+  var dscMsg = document.getElementById('dsc-limit-msg');
+  var rtoMsg = document.getElementById('rto-limit-msg');
+  var errorActive = false;
+
+  if(inputDisc > maxDisc) {
+    dscField.classList.add('err');
+    dscMsg.innerHTML = "❌ Discount value cannot exceed limit of ₹" + fmt(maxDisc);
+    dscMsg.className = "hint err-text";
+    errorActive = true;
+  } else {
+    dscField.classList.remove('err');
+    dscMsg.innerHTML = exs > 0 ? "Eligible Discount Limit: ₹" + fmt(maxDisc) : "";
+    dscMsg.className = "hint";
+  }
+
+  if(inputRto > maxRto) {
+    rtoField.classList.add('err');
+    rtoMsg.innerHTML = "❌ RTO value cannot exceed limit of ₹" + fmt(maxRto);
+    rtoMsg.className = "hint err-text";
+    errorActive = true;
+  } else {
+    rtoField.classList.remove('err');
+    rtoMsg.innerHTML = exs > 0 ? "Estimated RTO Limit: ₹" + fmt(maxRto) : "";
+    rtoMsg.className = "hint";
+  }
+
+  continueBtn.disabled = errorActive;
+
+  var rtoOn=document.getElementById('rto-t').classList.contains('on');
+  var rtoVal = rtoOn ? inputRto : 0;
+  var insVal = S.carInsT==='hdfc'?getRawNum('ci-ha'):0;
+
+  S.onRoad = Math.max(0, exs - inputDisc + rtoVal + insVal);
+  document.getElementById('or-tot').textContent='₹'+fmt(S.onRoad);
+
+  var breakdown='';
+  if(exs) breakdown+='Ex-showroom ₹'+fmt(exs);
+  if(inputDisc) breakdown+=' – Disc ₹'+fmt(inputDisc);
+  if(rtoVal) breakdown+=' + RTO ₹'+fmt(rtoVal);
+  if(insVal) breakdown+=' + Ins ₹'+fmt(insVal);
+  document.getElementById('or-bk').textContent=breakdown;
+}
+
+document.getElementById('rto').addEventListener('input', function() {
+  this.dataset.userEdited = "true";
+});
+document.getElementById('ci-ha').addEventListener('input', function() {
+  S.insuranceEdited = true;
+});
+
+function selCI(t,el){
+  ['ci-h','ci-n'].forEach(function(id){document.getElementById(id).classList.remove('sel');});
+  el.classList.add('sel');S.carInsT=t;
+  document.getElementById('ci-ha').classList.toggle('hide',t!=='hdfc');
+  priceMatrixCalculations();
+}
+
+function confPrice(){
+  if(!S.brand || !S.dealer){alert('Complete Car Selection parameters first');return;}
+  if(!S.onRoad){alert('Enter Ex-Showroom pricing details');return;}
+
+  markDone('b3',S.brand+' '+S.variant+' · ₹'+fmt(S.onRoad)+' On-Road');
+  
+  var defaultOffer = Math.min(S.offerAmt, S.onRoad);
+  setRawNum('la', defaultOffer);
+  document.getElementById('la').placeholder = "Maximum limit: ₹" + fmt(S.onRoad);
+  document.getElementById('lmax').textContent = '₹' + fmt(S.offerAmt);
+  
+  // Grey out Step 4's Need Higher Loan button if already run in Step 2
+  if(S.hlBRE1Requested) {
+    var step4HlTrigger = document.getElementById('step4-hl-trigger');
+    step4HlTrigger.style.opacity = "0.4";
+    step4HlTrigger.style.pointerEvents = "none";
+  }
+
+  calcEMI();
+  unlock('b4');
+  stepUp(4);
+}
+
+// STEP 4: LOAN TERM SETUP
+var ten=60;
+function selTen(t,el){
+  document.querySelectorAll('.tc_').forEach(function(c){c.classList.remove('sel');});
+  el.classList.add('sel');ten=t;S.tenure=t;calcEMI();
+}
+function calcEMI(){
+  var requestedAmt = getRawNum('la');
+  var continueBtn = document.getElementById('loan-setup-continue');
+  var limitMsg = document.getElementById('la-limit-msg');
+  var maxAllowed = S.onRoad;
+
+  if(requestedAmt > maxAllowed) {
+    document.getElementById('la').classList.add('err');
+    limitMsg.innerHTML = "❌ Loan amount cannot exceed the calculated vehicle limits (₹" + fmt(maxAllowed) + ")";
+    limitMsg.className = "hint err-text";
+    continueBtn.disabled = true;
+  } else {
+    document.getElementById('la').classList.remove('err');
+    limitMsg.innerHTML = "Maximum permissible loan for your configurations: ₹" + fmt(maxAllowed);
+    limitMsg.className = "hint";
+    continueBtn.disabled = false;
+  }
+
+  var r=S.rate/100/12,n=ten;
+  var e=requestedAmt>0&&r>0?Math.round(requestedAmt*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1)):0;
+  S.emi=e;
+  document.getElementById('edisp').textContent=e?'₹'+fmt(e):'₹—';
+  document.getElementById('esub').textContent=ten+' months · '+S.rate+'% p.a.';
+}
+function togLI(el){
+  el.classList.toggle('sel');
+  S.loanIns=el.classList.contains('sel');
+  S.rate=S.loanIns?Math.max(7.5,S.rate-0.25):8.5;
+  calcEMI();
+}
+
+function togHL(){
+  if(S.hlBRE1Requested || S.hlBRE2Requested) return;
+  document.getElementById('hl-sec').classList.toggle('show');
+}
+function selBank(el,n){
+  document.querySelectorAll('#hl-banks .bo').forEach(function(b){b.classList.remove('sel');});
+  el.classList.add('sel');
+  S.hlBank=n;
+}
+
+// ACCOUNT AGGREGATOR ENGINE FOR STEP 4 (BRE2 Run)
+function runBRE2_AA(){
+  var amtInput = document.getElementById('hl-a');
+  var errorLabel = document.getElementById('bre2-hl-error-msg');
+  var amtVal = getRawNum('hl-a');
+
+  if(!S.hlBank) {
+    alert("Please select a target verification bank from the list above first.");
+    return;
+  }
+  if(amtVal <= S.offerAmt) {
+    amtInput.classList.add('err');
+    errorLabel.textContent = "❌ Your requested loan amount must be greater than your current pre-approved offer (₹" + fmt(S.offerAmt) + ")";
+    return;
+  }
+
+  amtInput.classList.remove('err');
+  errorLabel.textContent = "";
+
+  var ld=document.getElementById('bre2-l');
+  ld.classList.add('show');
+  
+  setTimeout(function(){
+    ld.classList.remove('show');
+    S.offerAmt = amtVal;
+    S.hlBRE2Requested = true;
+    
+    // Disable both Need Higher Loan buttons
+    var step4HlBtn = document.getElementById('step4-hl-trigger');
+    step4HlBtn.style.opacity = "0.4";
+    step4HlBtn.style.pointerEvents = "none";
+    
+    document.getElementById('lmax').textContent = fmt(S.offerAmt);
+    setRawNum('la', Math.min(S.offerAmt, S.onRoad));
+    document.getElementById('hl-sec').classList.remove('show');
+    S.rate = 8.1;
+    calcEMI();
+    
+    // DIRECT TRANSITION TO THE NEXT LOGICAL BLOCK
+    confLoan();
+  },2000);
+}
+
+function confLoan(){
+  var amt=getRawNum('la');
+  if(!amt){alert('Enter loan specifications');return;}
+
+  document.getElementById('la').classList.add('locked-field');
+  document.getElementById('li-c').style.pointerEvents = 'none';
+  document.querySelectorAll('#b4 .tc_').forEach(function(el){ el.style.pointerEvents = 'none'; });
+
+  markDone('b4','Loan Setup: ₹'+fmt(amt)+' for '+ten+' mo · EMI: ₹'+fmt(S.emi));
+  
+  document.getElementById('fn-car').textContent = S.brand+' '+S.model+' '+S.variant;
+  document.getElementById('fn-dlr').textContent = S.dealer;
+  document.getElementById('fn-or').textContent = '₹'+fmt(S.onRoad);
+  document.getElementById('fn-la').textContent = '₹'+fmt(amt);
+  document.getElementById('fn-tn').textContent = ten+' Months';
+
+  unlock('b5');
+  stepUp(5);
+}
+
+// STEP 5: PERSONAL DETAILS AND EKYC
+function aaFill(){
+  var code=prompt('Demo Sandbox: Input 6-digit Aadhaar OTP to retrieve records');
+  if(code && code.replace(/\D/g,'').length>=4){
+    document.getElementById('adr').value='Flat B-42, Sector 50';
+    document.getElementById('pin').value='201301';
+    document.getElementById('pinr').textContent='✓ Noida, Gautam Buddha Nagar, Uttar Pradesh (Auto-resolved)';
+    document.getElementById('pinr').style.color='var(--green)';
+    
+    document.getElementById('adr').classList.add('locked-field');
+    document.getElementById('pin').classList.add('locked-field');
+    alert('✓ Demographic data pre-filled safely from registered Aadhaar profiles.');
+  }
+}
+function fetchPin(v){
+  if(v.length===6){
+    setTimeout(function(){
+      document.getElementById('pinr').textContent='✓ Noida, Gautam Buddha Nagar, Uttar Pradesh (Auto-resolved)';
+      document.getElementById('pinr').style.color='var(--green)';
+    },600);
+  }
+}
+function togSame(el){
+  el.classList.toggle('on');
+  document.getElementById('perm-g').classList.toggle('hide',el.classList.contains('on'));
+}
+function vrfEml(){
+  var e=document.getElementById('eml').value;
+  if(!e.includes('@')){alert('Enter a valid email structure');return;}
+  var ic=document.querySelector('#b5 .iico');ic.textContent='✓';ic.style.color='var(--green)';
+  document.getElementById('eml').classList.add('locked-field');
+}
+
+function completeProfileDetails(){
+  var rst = document.getElementById('rst').value;
+  var adr = document.getElementById('adr').value;
+  var pin = document.getElementById('pin').value;
+  var eml = document.getElementById('eml').value;
+  var oadr = document.getElementById('oadr').value;
+
+  if(!rst || !adr || !pin || !eml || !oadr) {
+    alert("Profile configurations incomplete. Complete demographic fields first.");
+    return;
+  }
+
+  document.getElementById('rst').classList.add('locked-field');
+  document.getElementById('adr').classList.add('locked-field');
+  document.getElementById('pin').classList.add('locked-field');
+  document.getElementById('eml').classList.add('locked-field');
+  document.getElementById('oeml').classList.add('locked-field');
+  document.getElementById('oadr').classList.add('locked-field');
+  document.getElementById('eid').classList.add('locked-field');
+  document.querySelectorAll('#b5 .chips').forEach(function(el){
+    el.classList.add('locked-field');
+    chipActiveStateLock(el);
+  });
+
+  S.profileUnlocked = true;
+  document.getElementById('profile-details-subsection').style.opacity = "0.75";
+  document.getElementById('kyc-subsection').classList.remove('hide');
+  document.getElementById('kyc-subsection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function doFaceAuth(){
+  if(!S.profileUnlocked) return;
+  executeBRE3();
+}
+function doAadhaarKYC(){
+  if(!S.profileUnlocked) return;
+  document.getElementById('inline-aadhaar-otp-box').classList.remove('hide');
+  document.getElementById('inline-aadhaar-otp').focus();
+}
+
+function checkInlineOTP(input) {
+  var errorHint = document.getElementById('otp-error-hint');
+  if(input.value.length === 6) {
+    input.classList.remove('err');
+    errorHint.innerHTML = "✓ OTP matching successful";
+    errorHint.style.color = "var(--green)";
+    
+    // GREY OUT AND DISABLE THE KYC BUTTON CHANNELS ON SUCCESSFUL VERIFICATION
+    var faceBtn = document.getElementById('face-gate-btn');
+    var aadhaarBtn = document.getElementById('aadhaar-gate-btn');
+    faceBtn.style.opacity = "0.4";
+    faceBtn.style.pointerEvents = "none";
+    aadhaarBtn.style.opacity = "0.4";
+    aadhaarBtn.style.pointerEvents = "none";
+    input.classList.add('locked-field');
+    input.readOnly = true;
+
+    executeBRE3();
+  }
+}
+
+function executeBRE3(){
+  var ld=document.getElementById('bre3-l');
+  ld.classList.add('show');
+  setTimeout(function(){
+    ld.classList.remove('show');
+    S.kycPassed = true;
+
+    document.getElementById('inline-aadhaar-otp-box').classList.add('hide');
+
+    document.getElementById('fn-nm').textContent = S.custName.split(' ')[0] || 'Customer';
+    var finalLoanAmt = getRawNum('la') || 1100000;
+    document.getElementById('fn-a').textContent = fmt(finalLoanAmt);
+    document.getElementById('fn-r').textContent = S.rate+'%';
+    document.getElementById('fn-e').textContent = '₹'+fmt(S.emi || 22500);
+
+    document.getElementById('final-offer-subsection').classList.remove('hide');
+    document.getElementById('final-offer-subsection').scrollIntoView({behavior:'smooth',block:'start'});
+  },2200);
+}
+
+function accFinal(){
+  if(!S.kycPassed) return;
+  
+  markDone('b5','eKYC Status: Verified · Final Sanction Accepted');
+  
+  document.getElementById('dis-t').textContent = 'Congratulations, ' + (S.custName.split(' ')[0] || 'Customer') + '!';
+  var finalAmt = getRawNum('la') || 1100000;
+  document.getElementById('dis-a').textContent = '₹' + fmt(finalAmt);
+  document.getElementById('dis-e').textContent = '₹' + fmt(S.emi || 22500);
+
+  unlock('b6');
+  stepUp(6);
+}
+
+// STEP 6: Repayments & Disbursement Fulfillment
+function selMB(el,n){
+  document.querySelectorAll('#mnd-bks .bo').forEach(function(b){b.classList.remove('sel');});
+  el.classList.add('sel');S.mandBank=n;
+  document.getElementById('man-bk').classList.toggle('hide',n!=='Other');
+}
+function chkIF(v){if(v.length===11){document.getElementById('ifsc-r').textContent='✓ Branch target validated';document.getElementById('ifsc-r').style.color='var(--green)';}}
+
+function setupMnd(){
+  if(!S.mandBank) {
+    alert('Please select your payment bank to register the NACH mandate.');
+    return;
+  }
+  
+  // PERMANENT HARD LOCK ON SPECIFICATIONS AT FINAL STEP 6
+  document.getElementById('exs').classList.add('locked-field');
+  document.getElementById('dsc').classList.add('locked-field');
+  document.getElementById('rto').classList.add('locked-field');
+  document.getElementById('ci-ha').classList.add('locked-field');
+  document.getElementById('car-s').style.pointerEvents = 'none';
+
+  document.getElementById('mandate-subsection').classList.add('hide');
+  document.getElementById('dis-bk').textContent = S.mandBank + ' Repayment Autodebit Setup Active';
+  document.getElementById('disbursement-subsection').classList.remove('hide');
+  
+  markDone('b6','Auto-Debit: Setup Completed · Loan Disbursed Successfully');
+}
+function selNPS(el){document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('sel');});el.classList.add('sel');}
+
+// UTILITIES
+function fmt(n){return Math.round(n||0).toLocaleString('en-IN');}
+function numv(id){return parseFloat(document.getElementById(id).value)||0;}
+</script>
+</body>
+</html>
